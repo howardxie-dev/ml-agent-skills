@@ -12,8 +12,8 @@ import yaml
 from agentic_tabular_ml.artifacts import BASE_ARTIFACTS, REQUIRED_ARTIFACTS, missing_artifacts
 from agentic_tabular_ml.config import TaskConfig, ensure_output_dir, load_task_config
 from agentic_tabular_ml.evaluation import evaluate_pipeline, feature_importance
+from agentic_tabular_ml.leakage import detect_leakage_risks
 from agentic_tabular_ml.profiling import (
-    detect_leakage_risks,
     feature_columns,
     load_csv,
     profile_dataset,

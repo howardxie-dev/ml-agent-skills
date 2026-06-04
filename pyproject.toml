@@ -3,14 +3,14 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "agentic-tabular-ml"
+name = "ml-agent-skills"
 version = "0.2.0"
-description = "A portable Agent Skill for reproducible tabular ML workflows."
+description = "A multi-skill repository for local ML agent workflows."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [
-  { name = "agentic-tabular-ml contributors" }
+  { name = "ml-agent-skills contributors" }
 ]
 dependencies = [
   "pandas>=2.0",
@@ -30,7 +30,7 @@ dev = [
 
 [project.scripts]
 atm = "agentic_tabular_ml.cli:main"
-agentic-tabular-ml = "agentic_tabular_ml.cli:main"
+ml-agent-skills = "agentic_tabular_ml.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

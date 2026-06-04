@@ -1,6 +1,6 @@
 # Artifact Contract
 
-`agentic-tabular-ml` workflows write all run artifacts into a single output directory. For CLI runs, this is the exact directory passed with `--output`.
+`ml-agent-skills` tabular workflow runs write all artifacts into a single output directory. For CLI runs, this is the exact directory passed with `--output`.
 
 ## Required Artifacts
 

@@ -1,3 +1,3 @@
-"""Reproducible local workflows for small tabular ML baselines."""
+"""Runtime support for local ML agent skills."""
 
 __version__ = "0.2.0"

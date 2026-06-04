@@ -28,3 +28,6 @@ jobs:
 
       - name: Run churn example
         run: uv run atm run examples/churn/task.yaml --output outputs/ci-churn
+
+      - name: Run credit risk example
+        run: uv run atm run examples/credit_risk/task.yaml --output outputs/ci-credit-risk
