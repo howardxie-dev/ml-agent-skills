@@ -1,10 +1,12 @@
 # agentic-tabular-ml
 
-A portable Agent Skill for reproducible tabular ML experiments, compatible with Codex, Claude Code, and Agent Skills compatible tools.
+A portable Agent Skill for reproducible tabular ML workflows.
+
+Compatible with Codex, Claude Code, and Agent Skills compatible tools.
 
 `agentic-tabular-ml` is not a production AutoML platform. It does not provide a SaaS backend, Web UI, notebook control, model deployment, monitoring, or production-readiness guarantees. The project is a local, reproducible workflow package that agents can run from a `task.yaml` file to inspect a CSV dataset, train simple baselines, evaluate a seeded holdout split, and produce reviewable artifacts.
 
-## v0.1 Scope
+## v0.2 Scope
 
 - CSV input only
 - Binary classification only
@@ -12,7 +14,7 @@ A portable Agent Skill for reproducible tabular ML experiments, compatible with 
 - Baselines: Logistic Regression and RandomForestClassifier
 - Dependencies: pandas, scikit-learn, PyYAML
 - Environment management: uv, `.python-version`, and `uv.lock`
-- Outputs written to `outputs/<run_name>/`
+- CLI output override with `--output`
 - Reports include limitations and recommended next steps
 
 ## Install
@@ -48,35 +50,48 @@ The bootstrap script creates `.venv/` via `uv sync`, uses `.python-version` and 
 
 The `INSTALL_UV=1` path installs uv into `.tools/bin/` on macOS/Linux or `.tools\bin\` on Windows for this repository and does not modify shell profiles. You can also install uv yourself using the official installer or package manager of your choice.
 
-## Minimal Example
+## Quick Start
 
 Run the bundled churn example from the repository root:
 
 macOS/Linux:
 
 ```bash
-.venv/bin/python scripts/inspect_dataset.py --task examples/churn/task.yaml
-.venv/bin/python scripts/train_baseline.py --task examples/churn/task.yaml
-.venv/bin/python scripts/evaluate_model.py --task examples/churn/task.yaml
-.venv/bin/python scripts/render_report.py --task examples/churn/task.yaml
+uv sync
+uv run atm run examples/churn/task.yaml --output outputs/churn
 ```
 
 Windows PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe scripts\inspect_dataset.py --task examples\churn\task.yaml
-.\.venv\Scripts\python.exe scripts\train_baseline.py --task examples\churn\task.yaml
-.\.venv\Scripts\python.exe scripts\evaluate_model.py --task examples\churn\task.yaml
-.\.venv\Scripts\python.exe scripts\render_report.py --task examples\churn\task.yaml
+uv sync
+uv run atm run examples\churn\task.yaml --output outputs\churn
 ```
 
 Artifacts are written to:
 
 ```text
-outputs/churn_baseline/
+outputs/churn/
 ```
 
-Expected artifacts:
+You can also use the long command name:
+
+```bash
+uv run agentic-tabular-ml run examples/churn/task.yaml --output outputs/churn
+```
+
+The original staged scripts remain available for agent-controlled step-by-step runs:
+
+```bash
+.venv/bin/python scripts/inspect_dataset.py --task examples/churn/task.yaml --output outputs/churn
+.venv/bin/python scripts/train_baseline.py --task examples/churn/task.yaml --output outputs/churn
+.venv/bin/python scripts/evaluate_model.py --task examples/churn/task.yaml --output outputs/churn
+.venv/bin/python scripts/render_report.py --task examples/churn/task.yaml --output outputs/churn
+```
+
+## Artifacts
+
+Every complete run must generate:
 
 - `data_profile.md`
 - `leakage_report.md`
@@ -86,10 +101,16 @@ Expected artifacts:
 - `model_card.md`
 - `final_report.md`
 - `model.pkl`
+- `run_manifest.json`
+- `resolved_task.yaml`
+
+See [docs/artifact-contract.md](docs/artifact-contract.md) for the full artifact contract.
+
+Sample churn output is available in [docs/examples/churn/final_report.md](docs/examples/churn/final_report.md). The sample docs omit `model.pkl` because binary model artifacts should be regenerated locally.
 
 ## Task Configuration
 
-Use `task.yaml` as the v0.1 specification template. Dataset paths are resolved relative to the task file. Output paths are resolved relative to the current working directory unless `run.output_dir` is absolute.
+Use `task.yaml` as the v0.2 specification template. Dataset paths are resolved relative to the task file. Output paths are resolved relative to the current working directory unless `run.output_dir` is absolute. CLI `--output` is treated as the exact output directory and overrides `run.output_dir/run.name`.
 
 ```yaml
 run:
@@ -156,6 +177,7 @@ The adapter scripts install only the Agent Skill instructions. They do not insta
 - No browser or Jupyter control
 - No full AutoML search
 - No deployment pipeline
+- No monitoring
 - No claim that generated models are production-ready
 
 ## License

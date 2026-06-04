@@ -28,7 +28,14 @@ class TaskConfig:
     selection_metric: str
 
 
-def load_task_config(task_path: str | Path) -> TaskConfig:
+def resolve_output_dir(output_dir: str | Path) -> Path:
+    path = Path(output_dir).expanduser()
+    if path.is_absolute():
+        return path.resolve()
+    return (Path.cwd() / path).resolve()
+
+
+def load_task_config(task_path: str | Path, output_dir: str | Path | None = None) -> TaskConfig:
     path = Path(task_path).expanduser().resolve()
     with path.open("r", encoding="utf-8") as handle:
         raw = yaml.safe_load(handle) or {}
@@ -40,11 +47,14 @@ def load_task_config(task_path: str | Path) -> TaskConfig:
     modeling = raw.get("modeling", {})
 
     run_name = str(run.get("name", path.parent.name or "default_run"))
-    output_root = Path(run.get("output_dir", "outputs")).expanduser()
-    if output_root.is_absolute():
-        output_dir = output_root / run_name
+    if output_dir is not None:
+        resolved_output_dir = resolve_output_dir(output_dir)
     else:
-        output_dir = Path.cwd() / output_root / run_name
+        output_root = Path(run.get("output_dir", "outputs")).expanduser()
+        if output_root.is_absolute():
+            resolved_output_dir = (output_root / run_name).resolve()
+        else:
+            resolved_output_dir = (Path.cwd() / output_root / run_name).resolve()
 
     random_seed = int(run.get("random_seed", 42))
 
@@ -59,6 +69,8 @@ def load_task_config(task_path: str | Path) -> TaskConfig:
     if not data_path.is_absolute():
         data_path = path.parent / data_path
     data_path = data_path.resolve()
+    if not data_path.exists():
+        raise FileNotFoundError(f"Dataset file does not exist: {data_path}")
 
     target = data.get("target")
     if not target:
@@ -83,7 +95,7 @@ def load_task_config(task_path: str | Path) -> TaskConfig:
         raw=raw,
         task_path=path,
         run_name=run_name,
-        output_dir=output_dir,
+        output_dir=resolved_output_dir,
         random_seed=random_seed,
         data_path=data_path,
         target=str(target),

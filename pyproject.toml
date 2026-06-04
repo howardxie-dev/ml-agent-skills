@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agentic-tabular-ml"
-version = "0.1.0"
-description = "A portable Agent Skill for reproducible local tabular ML experiments."
+version = "0.2.0"
+description = "A portable Agent Skill for reproducible tabular ML workflows."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
@@ -22,6 +22,15 @@ dependencies = [
 dev = [
   "pytest>=8.0"
 ]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.0"
+]
+
+[project.scripts]
+atm = "agentic_tabular_ml.cli:main"
+agentic-tabular-ml = "agentic_tabular_ml.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
