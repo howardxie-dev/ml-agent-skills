@@ -15,6 +15,7 @@ It is not production-ready and should not be used for automated decisions withou
 ## Holdout Metrics
 
 - accuracy: 1.0000
+- average_precision: 1.0000
 - f1: 1.0000
 - precision: 1.0000
 - recall: 1.0000

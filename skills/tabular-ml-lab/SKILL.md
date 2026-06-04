@@ -99,6 +99,7 @@ After the workflow completes, verify these files exist:
 - `leakage_report.md`
 - `model_comparison.csv`
 - `metrics.json`
+- `threshold_report.csv`
 - `feature_importance.csv`
 - `model_card.md`
 - `final_report.md`
@@ -112,6 +113,8 @@ When summarizing results for a user:
 
 - Mention the selected baseline model and holdout metrics.
 - Mention leakage warnings if any are present.
+- Mention class imbalance warnings if present.
+- Mention that `threshold_report.csv` can be used to review threshold trade-offs.
 - State that results are local baseline experiment results, not production validation.
 - Include limitations and recommended next steps from the generated reports.
 - If metrics look unusually strong, call out that leakage, small sample size, or an easy synthetic example may explain them.

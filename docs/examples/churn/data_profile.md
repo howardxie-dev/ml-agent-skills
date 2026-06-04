@@ -11,6 +11,14 @@
 - `0`: 35
 - `1`: 25
 
+## Class Balance
+
+- Positive label: `1`
+- positive_count: 25
+- negative_count: 35
+- positive_rate: 0.4167
+- majority_class_baseline_accuracy: 0.5833
+
 ## Columns
 
 | Column | Type | Missing | Missing Rate | Unique |

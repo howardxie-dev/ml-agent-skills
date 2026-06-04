@@ -11,7 +11,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from agentic_tabular_ml.evaluation import evaluate_pipeline
+from agentic_tabular_ml.evaluation import evaluate_pipeline, threshold_report_for_pipelines
 
 
 def make_one_hot_encoder() -> OneHotEncoder:
@@ -110,6 +110,7 @@ def train_baselines(
         "feature_columns": x_train.columns.tolist(),
         "metrics": best_metrics,
         "selection_metric": metric,
+        "threshold_report": threshold_report_for_pipelines(trained, x_test, y_test, positive_label),
         "trained_at": datetime.now(timezone.utc).isoformat(),
     }
     return comparison, bundle

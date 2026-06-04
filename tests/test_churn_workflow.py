@@ -11,12 +11,20 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CHURN_TASK = PROJECT_ROOT / "examples" / "churn" / "task.yaml"
 
 
-def test_churn_workflow_runs_end_to_end(tmp_path: Path) -> None:
+def test_churn_workflow_runs_end_to_end(tmp_path: Path, capsys) -> None:
     output_dir = tmp_path / "churn"
 
     exit_code = main(["run", str(CHURN_TASK), "--output", str(output_dir)])
 
     assert exit_code == 0
+    captured = capsys.readouterr()
+    assert "Workflow completed successfully." in captured.out
+    assert "Output directory:" in captured.out
+    assert "Best model:" in captured.out
+    assert "Key metrics:" in captured.out
+    assert "Generated artifacts:" in captured.out
+    assert "Warnings:" in captured.out
+
     for artifact in REQUIRED_ARTIFACTS:
         assert (output_dir / artifact).exists(), artifact
 

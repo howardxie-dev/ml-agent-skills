@@ -9,6 +9,7 @@ BASE_ARTIFACTS = [
     "leakage_report.md",
     "model_comparison.csv",
     "metrics.json",
+    "threshold_report.csv",
     "feature_importance.csv",
     "model_card.md",
     "final_report.md",

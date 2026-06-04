@@ -16,6 +16,8 @@ Compatible with Codex, Claude Code, and Agent Skills compatible tools.
 - Environment management: uv, `.python-version`, and `uv.lock`
 - CLI output override with `--output`
 - Reports include limitations and recommended next steps
+- Reports and CLI summaries surface class imbalance and high leakage warnings
+- Optional `leakage_policy: warn | fail`
 
 ## Install
 
@@ -97,6 +99,7 @@ Every complete run must generate:
 - `leakage_report.md`
 - `model_comparison.csv`
 - `metrics.json`
+- `threshold_report.csv`
 - `feature_importance.csv`
 - `model_card.md`
 - `final_report.md`
@@ -107,6 +110,8 @@ Every complete run must generate:
 See [docs/artifact-contract.md](docs/artifact-contract.md) for the full artifact contract.
 
 Sample churn output is available in [docs/examples/churn/final_report.md](docs/examples/churn/final_report.md). The sample docs omit `model.pkl` because binary model artifacts should be regenerated locally.
+
+`threshold_report.csv` reports precision, recall, f1, and predicted positive rate across default probability thresholds from `0.1` to `0.9`. It is intended to make default-threshold trade-offs easier to review, especially for imbalanced binary classification tasks.
 
 ## Task Configuration
 
@@ -128,6 +133,8 @@ data:
 task:
   type: binary_classification
 
+leakage_policy: warn
+
 split:
   test_size: 0.25
   stratify: true
@@ -136,6 +143,10 @@ modeling:
   positive_label: 1
   selection_metric: roc_auc
 ```
+
+`leakage_policy` defaults to `warn`. With `warn`, high severity leakage candidates are shown in the CLI summary, `leakage_report.md`, and `final_report.md`, but the workflow continues. With `fail`, high severity leakage candidates stop the workflow before model training. Medium and low severity leakage candidates are reported for review but do not trigger a policy failure.
+
+The workflow also reports class balance using `positive_count`, `negative_count`, `positive_rate`, and `majority_class_baseline_accuracy`. When the positive rate is below `0.2` or above `0.8`, the CLI summary and reports warn that accuracy may be misleading.
 
 ## Agent Skill Installation
 

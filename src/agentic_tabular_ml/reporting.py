@@ -25,6 +25,21 @@ def dataframe_to_markdown(frame: pd.DataFrame) -> str:
     return "\n".join(lines)
 
 
+def _render_class_balance_lines(class_balance: dict[str, Any]) -> list[str]:
+    lines = [
+        f"- Positive label: `{class_balance['positive_label']}`",
+        f"- positive_count: {class_balance['positive_count']}",
+        f"- negative_count: {class_balance['negative_count']}",
+        f"- positive_rate: {class_balance['positive_rate']:.4f}",
+        f"- majority_class_baseline_accuracy: {class_balance['majority_class_baseline_accuracy']:.4f}",
+    ]
+    if class_balance["is_imbalanced"]:
+        lines.append(
+            "- Class imbalance warning: accuracy may be misleading because the target distribution is highly skewed."
+        )
+    return lines
+
+
 def render_data_profile(profile: dict[str, Any]) -> str:
     lines = [
         "# Data Profile",
@@ -41,6 +56,9 @@ def render_data_profile(profile: dict[str, Any]) -> str:
     for label, count in profile["target_distribution"].items():
         lines.append(f"- `{label}`: {count}")
 
+    lines.extend(["", "## Class Balance", ""])
+    lines.extend(_render_class_balance_lines(profile["class_balance"]))
+
     lines.extend(["", "## Columns", "", "| Column | Type | Missing | Missing Rate | Unique |", "|---|---:|---:|---:|---:|"])
     for column in profile["column_profiles"]:
         lines.append(
@@ -51,16 +69,28 @@ def render_data_profile(profile: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def render_leakage_report(risks: list[dict[str, Any]]) -> str:
+def render_leakage_report(risks: list[dict[str, Any]], leakage_policy: str = "warn") -> str:
+    high_risks = [risk for risk in risks if risk["severity"] == "high"]
     lines = [
         "# Leakage Report",
         "",
         "This is a heuristic screening report. It does not prove the absence of leakage.",
+        f"Leakage policy: `{leakage_policy}`.",
         "",
     ]
     if not risks:
         lines.extend(["No obvious leakage signals were found.", ""])
         return "\n".join(lines)
+
+    if high_risks:
+        if leakage_policy == "fail":
+            lines.append("High leakage candidates detected. The workflow must stop before model training.")
+        else:
+            lines.append(
+                "High leakage candidates detected. The workflow continues because leakage_policy is `warn`, "
+                "but metrics should not be trusted until these columns are reviewed."
+            )
+        lines.append("")
 
     lines.extend(["| Severity | Column | Reason |", "|---|---|---|"])
     for risk in risks:
@@ -130,7 +160,9 @@ def render_final_report(
     metrics: dict[str, Any],
     feature_importance: pd.DataFrame,
     bundle: dict[str, Any],
+    leakage_policy: str = "warn",
 ) -> str:
+    high_risks = [risk for risk in leakage_risks if risk["severity"] == "high"]
     lines = [
         "# Final Report",
         "",
@@ -141,10 +173,15 @@ def render_final_report(
         f"- Target: `{profile['target']}`",
         f"- Feature columns used: {len(profile['feature_columns'])}",
         "",
+        "## Class Balance",
+        "",
+        *_render_class_balance_lines(profile["class_balance"]),
+        "",
         "## Model Results",
         "",
         f"- Selected model: `{bundle['selected_model_name']}`",
         f"- Selection metric: `{bundle['selection_metric']}`",
+        "- average_precision is reported as PR-AUC when probability scores are available.",
         "",
         "### Model Comparison",
         "",
@@ -157,12 +194,28 @@ def render_final_report(
         rendered = "null" if value is None else f"{value:.4f}"
         lines.append(f"- {key}: {rendered}")
 
+    lines.extend(
+        [
+            "",
+            "### Threshold Analysis",
+            "",
+            "See `threshold_report.csv` for precision, recall, f1, and predicted positive rate across thresholds.",
+            "The default threshold 0.5 may not be suitable for imbalanced or risk-like tasks.",
+        ]
+    )
+
     lines.extend(["", "## Leakage Review", ""])
+    lines.append(f"- Leakage policy: `{leakage_policy}`")
     if leakage_risks:
+        if high_risks:
+            lines.append(
+                "- High leakage warning: high severity candidates were detected; metrics should not be trusted "
+                "until these predictors are reviewed or removed."
+            )
         for risk in leakage_risks:
             lines.append(f"- {risk['severity']}: `{risk['column']}` - {risk['reason']}")
     else:
-        lines.append("No obvious leakage signals were found by the heuristic checks.")
+        lines.append("- No obvious leakage signals were found by the heuristic checks.")
 
     lines.extend(["", "## Top Features", ""])
     if feature_importance.empty:
@@ -180,6 +233,7 @@ def render_final_report(
             "- This is a reproducible local baseline workflow, not a production AutoML system.",
             "- Only CSV binary classification is supported.",
             "- The split is a single seeded holdout; results can vary with dataset size and class balance.",
+            "- Accuracy may be misleading for imbalanced targets; review recall, precision, average_precision, and threshold trade-offs.",
             "- Feature importance is model-specific and should be interpreted cautiously.",
             "- No deployment, monitoring, fairness, privacy, or business impact validation is included.",
             "",
