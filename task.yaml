@@ -1,0 +1,29 @@
+# agentic-tabular-ml v0.1 task.yaml specification.
+# This file is both a runnable example and the minimal supported schema.
+
+run:
+  # All artifacts are written to <output_dir>/<name>/.
+  name: churn_baseline
+  output_dir: outputs
+  random_seed: 42
+
+data:
+  # Relative paths are resolved from the directory containing this task file.
+  path: examples/churn/churn.csv
+  format: csv
+  target: churn
+  ignore_columns:
+    - customer_id
+
+task:
+  # v0.1 supports binary_classification only.
+  type: binary_classification
+
+split:
+  test_size: 0.25
+  stratify: true
+
+modeling:
+  # v0.1 always trains logistic_regression and random_forest baselines.
+  positive_label: 1
+  selection_metric: roc_auc

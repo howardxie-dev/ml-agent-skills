@@ -1,0 +1,22 @@
+run:
+  name: churn_baseline
+  output_dir: outputs
+  random_seed: 42
+
+data:
+  path: churn.csv
+  format: csv
+  target: churn
+  ignore_columns:
+    - customer_id
+
+task:
+  type: binary_classification
+
+split:
+  test_size: 0.25
+  stratify: true
+
+modeling:
+  positive_label: 1
+  selection_metric: roc_auc

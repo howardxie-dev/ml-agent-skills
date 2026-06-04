@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tabular ML Lab"
+  short_description: "Reproducible tabular ML baselines"
+  default_prompt: "Use $tabular-ml-lab to run a reproducible CSV binary classification baseline from task.yaml."
