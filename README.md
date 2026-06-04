@@ -1,5 +1,7 @@
 # ml-agent-skills
 
+Languages: [English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
+
 A multi-skill repository for local ML agent workflows.
 
 The repository currently ships one runnable skill: `tabular-ml-lab`. It provides a local, reproducible CSV binary classification baseline workflow that agents can run from a `task.yaml` file.
