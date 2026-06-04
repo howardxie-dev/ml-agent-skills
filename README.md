@@ -1,5 +1,9 @@
 # ml-agent-skills
 
+[![CI](https://github.com/howardxie-dev/ml-agent-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/howardxie-dev/ml-agent-skills/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
+
 Languages: [English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
 
 Recommended repository description:
@@ -171,6 +175,19 @@ The workflow reports class balance using `positive_count`, `negative_count`, `po
 
 ## Skill Installation
 
+### Install with gh skill
+
+If your GitHub CLI has the `gh skill` command available, you can install and pin the public skill release directly. `gh skill` may still be preview or unavailable in some environments; if it is not available, use the adapter scripts below.
+
+```bash
+gh skill install howardxie-dev/ml-agent-skills tabular-ml-lab --agent codex --pin v0.2.1
+gh skill install howardxie-dev/ml-agent-skills tabular-ml-lab --agent claude-code --pin v0.2.1
+```
+
+Pinning to `v0.2.1` is recommended for repeatable agent behavior. Avoid blindly tracking `main` for shared or long-running workflows.
+
+### Install with adapters
+
 Install the `tabular-ml-lab` skill into a Codex-compatible workspace:
 
 ```bash
@@ -197,6 +214,8 @@ The adapter scripts copy only `skills/tabular-ml-lab/`. Python dependencies are 
 This project runs local Python scripts. Review the skill files and scripts before installing or executing them in your workspace.
 
 Do not use sensitive data unless you understand your agent, shell, and tool data-sharing settings. The workflow is local-first, but agents and connected tools may have their own logging, telemetry, or sharing behavior depending on your environment.
+
+For repeatable installs, prefer a pinned release tag such as `v0.2.1` instead of tracking `main`.
 
 ## Recommended GitHub Topics
 

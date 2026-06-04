@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+No unreleased changes yet.
+
+## v0.2.1
+
+First public skill-ready release with discoverability docs, routing prompts, report presentation polish, and release checklist.
+
 - Improved README first-screen positioning for LLM coding agents, Codex, Claude Code, Agent Skills, and reproducible machine learning workflows.
 - Added clearer "Why this exists", "Ask your agent", Security note, and recommended GitHub topics.
 - Added LLM/RAG crawler-oriented docs in `docs/llms.md`.

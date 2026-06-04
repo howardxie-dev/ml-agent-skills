@@ -1,6 +1,7 @@
 ---
 name: tabular-ml-lab
 description: Use when the user wants to use an LLM coding agent such as Codex or Claude Code to run a reproducible machine learning workflow on tabular CSV data, including data profiling, leakage checks, binary classification baselines, evaluation metrics, threshold reports, model cards, and final reports.
+license: MIT
 ---
 
 # Tabular ML Lab
