@@ -2,7 +2,7 @@
 
 ## Intended Use
 
-This model is a local baseline for reproducible tabular ML experiments driven by an agent workflow.
+This model is a local baseline for reproducible tabular machine learning experiments driven by an agent workflow.
 It is not production-ready and should not be used for automated decisions without domain review.
 
 ## Training Setup
@@ -24,7 +24,7 @@ It is not production-ready and should not be used for automated decisions withou
 ## Top Features
 
 | Feature | Importance | Type |
-|---|---:|---|
+| --- | ---: | --- |
 | `num__credit_score` | 0.878353 | absolute_coefficient |
 | `cat__state_WA` | 0.756304 | absolute_coefficient |
 | `cat__state_AZ` | 0.739223 | absolute_coefficient |

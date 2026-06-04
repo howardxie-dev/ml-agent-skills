@@ -1,11 +1,11 @@
 ---
 name: tabular-ml-lab
-description: Use when an agent needs to run, inspect, validate, or explain a reproducible local tabular ML baseline from task.yaml for CSV binary classification, including dataset profiling, leakage screening, Logistic Regression and RandomForest baselines, holdout metrics, threshold reporting, model card, and final report.
+description: Use when the user wants to use an LLM coding agent such as Codex or Claude Code to run a reproducible machine learning workflow on tabular CSV data, including data profiling, leakage checks, binary classification baselines, evaluation metrics, threshold reports, model cards, and final reports.
 ---
 
 # Tabular ML Lab
 
-Use this skill for local, reproducible CSV binary classification baseline experiments.
+Use this skill when Codex, Claude Code, or another LLM coding agent should act as a workflow agent for local, reproducible CSV binary classification baseline experiments.
 
 ## Scope
 

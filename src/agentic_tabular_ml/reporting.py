@@ -1,28 +1,57 @@
 from __future__ import annotations
 
+from numbers import Number
 from typing import Any
 
 import pandas as pd
+from pandas.api.types import is_numeric_dtype
+
+
+def _markdown_cell(value: Any) -> str:
+    if value is None:
+        return "null"
+    if isinstance(value, Number) and not isinstance(value, bool):
+        if isinstance(value, int):
+            return str(value)
+        return f"{float(value):.4f}"
+    return str(value).replace("|", "\\|").replace("\n", " ")
+
+
+def markdown_table(
+    headers: list[str],
+    rows: list[list[Any]],
+    alignments: list[str] | None = None,
+) -> str:
+    if not rows:
+        return "No rows."
+
+    alignments = alignments or ["left"] * len(headers)
+    separators = []
+    for alignment in alignments:
+        if alignment == "right":
+            separators.append("---:")
+        elif alignment == "center":
+            separators.append(":---:")
+        else:
+            separators.append("---")
+
+    lines = [
+        "| " + " | ".join(str(header) for header in headers) + " |",
+        "| " + " | ".join(separators) + " |",
+    ]
+    for row in rows:
+        lines.append("| " + " | ".join(_markdown_cell(value) for value in row) + " |")
+    return "\n".join(lines)
 
 
 def dataframe_to_markdown(frame: pd.DataFrame) -> str:
     if frame.empty:
         return "No rows."
 
-    columns = frame.columns.tolist()
-    lines = [
-        "| " + " | ".join(str(column) for column in columns) + " |",
-        "| " + " | ".join("---" for _ in columns) + " |",
-    ]
-    for row in frame.itertuples(index=False):
-        values = []
-        for value in row:
-            if isinstance(value, float):
-                values.append(f"{value:.4f}")
-            else:
-                values.append(str(value))
-        lines.append("| " + " | ".join(values) + " |")
-    return "\n".join(lines)
+    headers = [str(column) for column in frame.columns.tolist()]
+    rows = [list(row) for row in frame.itertuples(index=False, name=None)]
+    alignments = ["right" if is_numeric_dtype(frame[column]) else "left" for column in frame.columns]
+    return markdown_table(headers, rows, alignments)
 
 
 def _render_class_balance_lines(class_balance: dict[str, Any]) -> list[str]:
@@ -59,12 +88,29 @@ def render_data_profile(profile: dict[str, Any]) -> str:
     lines.extend(["", "## Class Balance", ""])
     lines.extend(_render_class_balance_lines(profile["class_balance"]))
 
-    lines.extend(["", "## Columns", "", "| Column | Type | Missing | Missing Rate | Unique |", "|---|---:|---:|---:|---:|"])
+    column_rows = []
     for column in profile["column_profiles"]:
-        lines.append(
-            f"| `{column.name}` | {column.dtype} | {column.missing_count} | "
-            f"{column.missing_rate:.1%} | {column.unique_count} |"
+        column_rows.append(
+            [
+                f"`{column.name}`",
+                column.dtype,
+                column.missing_count,
+                f"{column.missing_rate:.1%}",
+                column.unique_count,
+            ]
         )
+    lines.extend(
+        [
+            "",
+            "## Columns",
+            "",
+            markdown_table(
+                ["Column", "Type", "Missing", "Missing Rate", "Unique"],
+                column_rows,
+                ["left", "left", "right", "right", "right"],
+            ),
+        ]
+    )
     lines.append("")
     return "\n".join(lines)
 
@@ -113,7 +159,7 @@ def render_model_card(
         "",
         "## Intended Use",
         "",
-        "This model is a local baseline for reproducible tabular ML experiments driven by an agent workflow.",
+        "This model is a local baseline for reproducible tabular machine learning experiments driven by an agent workflow.",
         "It is not production-ready and should not be used for automated decisions without domain review.",
         "",
         "## Training Setup",
@@ -134,9 +180,10 @@ def render_model_card(
     if top_features.empty:
         lines.append("Feature importance is not available for the selected model.")
     else:
-        lines.extend(["| Feature | Importance | Type |", "|---|---:|---|"])
+        feature_rows = []
         for row in top_features.itertuples(index=False):
-            lines.append(f"| `{row.feature}` | {row.importance:.6f} | {row.importance_type} |")
+            feature_rows.append([f"`{row.feature}`", f"{row.importance:.6f}", row.importance_type])
+        lines.append(markdown_table(["Feature", "Importance", "Type"], feature_rows, ["left", "right", "left"]))
 
     lines.extend(
         [
@@ -221,9 +268,10 @@ def render_final_report(
     if feature_importance.empty:
         lines.append("Feature importance is not available for the selected model.")
     else:
-        lines.extend(["| Feature | Importance | Type |", "|---|---:|---|"])
+        feature_rows = []
         for row in feature_importance.head(10).itertuples(index=False):
-            lines.append(f"| `{row.feature}` | {row.importance:.6f} | {row.importance_type} |")
+            feature_rows.append([f"`{row.feature}`", f"{row.importance:.6f}", row.importance_type])
+        lines.append(markdown_table(["Feature", "Importance", "Type"], feature_rows, ["left", "right", "left"]))
 
     lines.extend(
         [

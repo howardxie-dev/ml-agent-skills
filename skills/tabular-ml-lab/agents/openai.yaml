@@ -1,4 +1,4 @@
 interface:
   display_name: "Tabular ML Lab"
-  short_description: "Reproducible tabular ML baselines"
-  default_prompt: "Use $tabular-ml-lab to run a reproducible CSV binary classification baseline from task.yaml."
+  short_description: "Use Codex to profile CSV data, check leakage, train baseline classifiers, and generate ML reports."
+  default_prompt: "Use $tabular-ml-lab to run examples/churn/task.yaml, write artifacts to outputs/churn, and summarize final_report.md."

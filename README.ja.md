@@ -2,11 +2,19 @@
 
 言語：[English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
 
-ローカル ML エージェントワークフロー向けのマルチ Skill リポジトリです。
+ML Agent Skills は、Codex や Claude Code などの LLM coding agents が再現可能な機械学習ワークフローを実行するためのリポジトリです。
 
-このリポジトリには現在、実行可能な Skill として `tabular-ml-lab` が含まれています。これは `task.yaml` から実行できる、ローカルで再現可能な CSV 二値分類 baseline ワークフローです。
+このリポジトリには現在、実行可能な Agent Skill として `tabular-ml-lab` が含まれています。これは `task.yaml` から実行できる、ローカルで再現可能な CSV 二値分類 baseline ワークフローで、data profiling、leakage checks、baseline training、model cards、reports を生成します。
 
 `ml-agent-skills` は本番向け AutoML プラットフォームではありません。SaaS バックエンド、Web UI、Notebook 操作、モデルデプロイ、監視、本番利用の保証は提供しません。
+
+## なぜ存在するのか
+
+LLM agents は機械学習コードを素早く書けますが、data profiling や leakage checks を飛ばすと、誤解を招くモデルを作ることがあります。
+
+`credit_risk` の dogfood では、最初の task に post-outcome field である `defaulted_reason_code` が含まれていました。その結果、2 つの baseline モデルの指標が `1.0` に見えました。workflow は結果を信頼する前にこの列を high leakage として検出しました。`ignore_columns` に追加した後、指標はより現実的な baseline に戻りました。
+
+このプロジェクトの狙いは、Agent の速度を活かしながら、結果を信頼する前にレビュー可能な機械学習ワークフローを必ず通すことです。
 
 ## リポジトリ構成
 
@@ -36,6 +44,18 @@ tests/
 - `leakage_policy: warn | fail` によるリーク検査
 - accuracy が誤解を招く可能性がある場合のクラス不均衡警告
 - Holdout 指標、average precision、しきい値分析、特徴量重要度、model card、final report
+
+## Ask your agent
+
+Codex または Claude Code に次の prompt をコピーできます。
+
+```text
+Use the tabular-ml-lab skill to run a reproducible baseline ML workflow on examples/churn/task.yaml. Generate artifacts under outputs/churn and summarize final_report.md.
+```
+
+```text
+I want to use an LLM agent for machine learning on a CSV dataset. Create a task.yaml, inspect the data, check leakage risks, train baseline models, and generate a model card and final report.
+```
 
 ## インストール
 
@@ -144,6 +164,12 @@ powershell -ExecutionPolicy Bypass -File adapters\claude-code\install.ps1 -Works
 ```
 
 adapter スクリプトは `skills/tabular-ml-lab/` のみをコピーします。Python 依存関係はこのリポジトリの `pyproject.toml` と `uv.lock` で管理されます。
+
+## Security note
+
+このプロジェクトはローカル Python scripts を実行します。Skill をインストールまたは実行する前に、Skill ファイルと scripts を確認してください。
+
+Agent、shell、接続ツールのデータ共有設定を理解していない場合、機密データの利用は避けてください。workflow は local-first ですが、接続された Agent ツールには独自のログ、telemetry、共有設定がある場合があります。
 
 ## 非目標
 

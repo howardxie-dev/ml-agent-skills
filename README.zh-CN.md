@@ -2,11 +2,19 @@
 
 语言：[English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
 
-一个面向本地机器学习 Agent 工作流的多 Skill 仓库。
+ML Agent Skills 帮助 Codex、Claude Code 等 LLM coding agents 运行可复现的机器学习工作流。
 
-当前仓库提供一个可运行的 Skill：`tabular-ml-lab`。它提供一个本地、可复现的 CSV 二分类 baseline 工作流，Agent 可以从 `task.yaml` 文件启动运行。
+当前仓库提供一个可运行的 Agent Skill：`tabular-ml-lab`。它提供一个本地、可复现的 CSV 二分类 baseline 工作流，Agent 可以从 `task.yaml` 文件启动运行，包括 data profiling、leakage checks、baseline training、model cards 和 reports。
 
 `ml-agent-skills` 不是生产级 AutoML 平台。它不提供 SaaS 后端、Web UI、Notebook 控制、模型部署、监控，也不保证生产可用。
+
+## 为什么存在
+
+LLM agents 可以很快写出机器学习代码，但如果跳过 data profiling 或 leakage checks，也可能训练出具有误导性的模型。
+
+在 `credit_risk` dogfood 中，第一次任务包含贷后字段 `defaulted_reason_code`，导致两个 baseline 模型指标看起来都是 `1.0`。workflow 在信任结果前把它标记为 high leakage。把该字段加入 `ignore_columns` 后，指标恢复到更真实的 baseline。
+
+这个项目的核心是：让 Agent 跑得快，但必须经过可审查的机器学习流程后再信任结果。
 
 ## 仓库结构
 
@@ -36,6 +44,18 @@ tests/
 - 使用 `leakage_policy: warn | fail` 进行泄漏筛查
 - 当 accuracy 可能误导时提示类别不平衡
 - Holdout 指标、average precision、阈值分析、特征重要性、model card 和 final report
+
+## Ask your agent
+
+可以把这些 prompt 复制到 Codex 或 Claude Code：
+
+```text
+Use the tabular-ml-lab skill to run a reproducible baseline ML workflow on examples/churn/task.yaml. Generate artifacts under outputs/churn and summarize final_report.md.
+```
+
+```text
+I want to use an LLM agent for machine learning on a CSV dataset. Create a task.yaml, inspect the data, check leakage risks, train baseline models, and generate a model card and final report.
+```
 
 ## 安装
 
@@ -144,6 +164,12 @@ powershell -ExecutionPolicy Bypass -File adapters\claude-code\install.ps1 -Works
 ```
 
 adapter 脚本只会复制 `skills/tabular-ml-lab/`。Python 依赖由本仓库的 `pyproject.toml` 和 `uv.lock` 管理。
+
+## 安全说明
+
+本项目会在本地运行 Python scripts。安装或执行 Skill 前，请先审查相关脚本和 Skill 文件。
+
+如果不了解当前 Agent、shell 和工具的数据共享设置，不建议直接使用敏感数据。workflow 本身是 local-first，但连接的 Agent 工具可能有自己的日志、遥测或数据共享行为。
 
 ## 非目标
 

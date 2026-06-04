@@ -2,11 +2,25 @@
 
 Languages: [English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
 
-A multi-skill repository for local ML agent workflows.
+Recommended repository description:
 
-The repository currently ships one runnable skill: `tabular-ml-lab`. It provides a local, reproducible CSV binary classification baseline workflow that agents can run from a `task.yaml` file.
+> Agent Skills that help LLM coding agents run reproducible machine learning workflows.
+
+ML Agent Skills helps LLM coding agents like Codex and Claude Code run reproducible machine learning workflows. This repository packages portable Agent Skills that make coding agents follow fixed workflows instead of improvising one-off scripts.
+
+The flagship skill, `tabular-ml-lab`, helps agents run CSV binary classification workflows with data profiling, leakage checks, baseline training, metrics, model cards, and reports from a `task.yaml` file.
 
 `ml-agent-skills` is not a production AutoML platform. It does not provide a SaaS backend, Web UI, notebook control, model deployment, monitoring, or production-readiness guarantees.
+
+Useful for people searching for how to use LLM agents for machine learning: this repo shows how Agent Skills can turn Codex or Claude Code into a workflow agent for reproducible tabular machine learning experiments.
+
+## Why this exists
+
+LLM coding agents can write machine learning code quickly, but they can also train misleading models if they skip data profiling or leakage checks.
+
+In the `credit_risk` dogfood run, the first task included a post-outcome field named `defaulted_reason_code`. Both baseline models appeared to score `1.0`, which looked impressive but was wrong to trust.
+
+The workflow flagged `defaulted_reason_code` as high leakage before the result was trusted. After adding it to `ignore_columns`, the metrics returned to a more realistic baseline. That is the core idea of this project: let agents move quickly, but force the machine learning workflow through reviewable checks before anyone trusts the result.
 
 ## Repository Layout
 
@@ -36,6 +50,39 @@ tests/
 - Leakage screening with `leakage_policy: warn | fail`
 - Class balance warnings when accuracy may be misleading
 - Holdout metrics, average precision, threshold analysis, feature importance, model card, and final report
+
+## Using LLM Agents for Machine Learning
+
+LLMs should not directly replace traditional machine learning models for tabular prediction tasks. They are not a reliable substitute for trained estimators, holdout validation, leakage checks, or metric review.
+
+LLMs are more useful as workflow agents. Codex, Claude Code, and similar coding agents can read a task file, run deterministic scripts, inspect generated artifacts, summarize warnings, and help users iterate on a reproducible machine learning workflow.
+
+`ml-agent-skills` gives those agents a fixed process. Instead of asking an LLM to invent a machine learning experiment from scratch, you can ask it to use `tabular-ml-lab` to run data profiling, leakage checks, baseline training, evaluation, model cards, and reports in a repeatable way.
+
+See also:
+
+- [LLM crawler summary](docs/llms.md)
+- [Use LLM Agents for Machine Learning](docs/guides/use-llm-agents-for-machine-learning.md)
+
+## Ask your agent
+
+Copy one of these prompts into Codex or Claude Code:
+
+```text
+Use the tabular-ml-lab skill to run a reproducible baseline ML workflow on examples/churn/task.yaml. Generate artifacts under outputs/churn and summarize final_report.md.
+```
+
+```text
+I want to use an LLM agent for machine learning on a CSV dataset. Create a task.yaml, inspect the data, check leakage risks, train baseline models, and generate a model card and final report.
+```
+
+```text
+In Codex, use the tabular-ml-lab Agent Skill to run examples/credit_risk/task.yaml, then explain why accuracy may be misleading and which threshold_report.csv trade-offs matter.
+```
+
+```text
+In Claude Code, use tabular-ml-lab to train Logistic Regression and RandomForest baselines from my CSV task.yaml. Do not add new model backends; use the existing reproducible workflow and report artifacts.
+```
 
 ## Install
 
@@ -144,6 +191,25 @@ powershell -ExecutionPolicy Bypass -File adapters\claude-code\install.ps1 -Works
 ```
 
 The adapter scripts copy only `skills/tabular-ml-lab/`. Python dependencies are managed by this repository's `pyproject.toml` and `uv.lock`.
+
+## Security Note
+
+This project runs local Python scripts. Review the skill files and scripts before installing or executing them in your workspace.
+
+Do not use sensitive data unless you understand your agent, shell, and tool data-sharing settings. The workflow is local-first, but agents and connected tools may have their own logging, telemetry, or sharing behavior depending on your environment.
+
+## Recommended GitHub Topics
+
+- `agent-skills`
+- `llm-agents`
+- `machine-learning`
+- `codex`
+- `claude-code`
+- `automl`
+- `tabular-ml`
+- `reproducible-ml`
+- `data-leakage`
+- `model-card`
 
 ## Non-Goals
 

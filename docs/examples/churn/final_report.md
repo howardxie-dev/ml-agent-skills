@@ -24,7 +24,7 @@
 ### Model Comparison
 
 | model | accuracy | precision | recall | f1 | roc_auc | average_precision |
-| --- | --- | --- | --- | --- | --- | --- |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | logistic_regression | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 1.0000 |
 | random_forest | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 1.0000 |
 
@@ -50,7 +50,7 @@ The default threshold 0.5 may not be suitable for imbalanced or risk-like tasks.
 ## Top Features
 
 | Feature | Importance | Type |
-|---|---:|---|
+| --- | ---: | --- |
 | `num__late_payments` | 0.892365 | absolute_coefficient |
 | `num__support_calls` | 0.751544 | absolute_coefficient |
 | `cat__contract_type_month_to_month` | 0.736362 | absolute_coefficient |

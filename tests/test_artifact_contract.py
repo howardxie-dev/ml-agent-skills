@@ -70,6 +70,8 @@ def test_required_artifacts_and_contract_shapes(tmp_path: Path) -> None:
     assert "## Model Results" in final_report
     assert "## Limitations" in final_report
     assert "default threshold 0.5 may not be suitable" in final_report
+    assert "| model | accuracy | precision | recall | f1 | roc_auc | average_precision |" in final_report
+    assert "| Feature | Importance | Type |" in final_report
 
 
 def test_leakage_policy_fail_stops_before_training(tmp_path: Path) -> None:

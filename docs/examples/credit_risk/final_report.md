@@ -25,7 +25,7 @@
 ### Model Comparison
 
 | model | accuracy | precision | recall | f1 | roc_auc | average_precision |
-| --- | --- | --- | --- | --- | --- | --- |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | logistic_regression | 0.9233 | 0.4286 | 0.1364 | 0.2069 | 0.7618 | 0.2926 |
 | random_forest | 0.9267 | 0.0000 | 0.0000 | 0.0000 | 0.7110 | 0.2975 |
 
@@ -51,7 +51,7 @@ The default threshold 0.5 may not be suitable for imbalanced or risk-like tasks.
 ## Top Features
 
 | Feature | Importance | Type |
-|---|---:|---|
+| --- | ---: | --- |
 | `num__credit_score` | 0.878353 | absolute_coefficient |
 | `cat__state_WA` | 0.756304 | absolute_coefficient |
 | `cat__state_AZ` | 0.739223 | absolute_coefficient |

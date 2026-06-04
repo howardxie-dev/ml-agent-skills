@@ -2,7 +2,7 @@
 
 ## Intended Use
 
-This model is a local baseline for reproducible tabular ML experiments driven by an agent workflow.
+This model is a local baseline for reproducible tabular machine learning experiments driven by an agent workflow.
 It is not production-ready and should not be used for automated decisions without domain review.
 
 ## Training Setup
@@ -24,7 +24,7 @@ It is not production-ready and should not be used for automated decisions withou
 ## Top Features
 
 | Feature | Importance | Type |
-|---|---:|---|
+| --- | ---: | --- |
 | `num__late_payments` | 0.892365 | absolute_coefficient |
 | `num__support_calls` | 0.751544 | absolute_coefficient |
 | `cat__contract_type_month_to_month` | 0.736362 | absolute_coefficient |
